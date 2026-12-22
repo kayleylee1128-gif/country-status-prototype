@@ -710,7 +710,7 @@ function App(){
   };
   const column=(title,key,values,width)=>({title,width,key,render:(_,row)=>{
     const missing=validated&&key!=='platform'&&!row[key];
-    return h('div',null,h(Select,{className:'status-select',value:row[key],allowClear:key==='platform',options:options(typeof values==='function'?values(row):values),placeholder:key==='platform'?'选填，留空为国家通用':'请选择'+title,'aria-label':title,status:missing?'error':undefined,onChange:value=>update(row.id,key,value)}),missing?h('div',{style:{color:'#ff4d4f',fontSize:12,marginTop:3}},'请选择'+title):null);
+    return h('div',null,h(Select,{className:'status-select',value:row[key],allowClear:key==='platform',options:options(typeof values==='function'?values(row):values),placeholder:key==='platform'?'选填':'请选择'+title,'aria-label':title,status:missing?'error':undefined,onChange:value=>update(row.id,key,value)}),missing?h('div',{style:{color:'#ff4d4f',fontSize:12,marginTop:3}},'请选择'+title):null);
   }});
   const columns=[column('国家','country',countries,'19%'),column('平台','platform',platformOptions,'25%'),column('产品状态','product',productOptions,'18%'),column('销售状态','sales',row=>salesFor(row.platform),'28%'),{title:'操作',key:'action',render:(_,row)=>h(Popconfirm,{title:'移除这条国家与平台状态？',okText:'移除',cancelText:'取消',onConfirm:()=>remove(row.id)},h(Button,{type:'link',style:{paddingInline:0},'aria-label':'移除'+(row.country||'未填写的国家')},'移除'))}];
   return h(ConfigProvider,{theme:{token:{colorPrimary:'#2688e8',colorText:'#303d50',colorBorder:'#d6dce6',borderRadius:4,controlHeight:31,fontFamily:'Microsoft YaHei, sans-serif'}}},context,
@@ -730,7 +730,7 @@ function App(){
       h('section',{className:'size'},h('h2',{id:'size'},'尺寸重量'),h('div',{className:'grid'},[['毛重(g)','52','',true],['净重(g)','52','',true],['包裹重(g)','52'],['装箱数量','200'],['装箱重量','','请输入装箱重量']].map(item=>field(item)))))),
     h('div',{className:'footer'},h(Button,{disabled:true},'关闭'),h(Button,{disabled:true},'图片下载'),h(Button,{type:'primary',onClick:()=>toast.success('模拟提交审核，当前表单包含 '+saved.length+' 条国家与平台状态')},'提交审核'))),
     h(Modal,{wrapClassName:'dialog',title:'维护国家与平台状态',open:draft!==null,onCancel:()=>setDraft(null),onOk:save,okText:'保存',cancelText:'取消',width:890,destroyOnHidden:true},
-      draft&&h(React.Fragment,null,h('p',{className:'country-intro'},'国家必填，平台选填。平台留空时保存为国家通用。'),h(Table,{rowKey:'id',size:'small',columns,dataSource:draft,pagination:false,locale:{emptyText:'暂无国家与平台状态'},scroll:{x:720,y:315}}),h(Space,{className:'add'},h(Button,{onClick:()=>setDraft([...draft,{id:nextId++}])},'＋ 添加国家与平台状态')))));
+      draft&&h(React.Fragment,null,h(Table,{rowKey:'id',size:'small',columns,dataSource:draft,pagination:false,locale:{emptyText:'暂无国家与平台状态'},scroll:{x:720,y:315}}),h(Space,{className:'add'},h(Button,{onClick:()=>setDraft([...draft,{id:nextId++}])},'＋ 添加国家与平台状态')))));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 </script></html>
