@@ -667,15 +667,15 @@ const platformSales={
 };
 const salesFor=platform=>platformSales[platform]||regionalSales;
 const initial=[
-  {id:1,country:'印度尼西亚',product:'可售',sales:'旺款'},
-  {id:2,country:'印度尼西亚',platform:'Shopee',product:'可售',sales:'观察款'}
+  {id:1,country:'印度尼西亚',sales:'旺款'},
+  {id:2,country:'印度尼西亚',platform:'Shopee',sales:'观察款'}
 ];
 let nextId=3;
 const fields=[
 ['自定义SKU','DEMO0002-001-ID'],['规格','','请输入规格'],
 ['型号','','请输入型号'],['采购价','11','',true],
 ['加权平均价','11.5254','',false,'disabled'],['默认发货仓','海外仓中转仓','',true,['海外仓中转仓']],
-['产品状态（主）','可售','',false,productOptions],['销售状态（主）',salesOptions[0],'',true,salesOptions],
+['产品状态','可售','',false,productOptions],['销售状态（主）',salesOptions[0],'',true,salesOptions],
 ['侵权风险','正常','',true,['正常']],['禁售状态','不禁售','',true,['不禁售']],
 ['产品单位','','请选择产品单位',false,['件','盒']],['品牌','白牌','',true,['白牌']],
 ['EAN Code','','全球贸易项目代码'],['配货类型','普货','',true,['普货']],
@@ -703,7 +703,7 @@ function App(){
   const remove=id=>setDraft(rows=>rows.filter(row=>row.id!==id));
   const save=()=>{
     setValidated(true);
-    if(draft.some(row=>!row.country||!row.product||!row.sales))return;
+    if(draft.some(row=>!row.country||!row.sales))return;
     const keys=draft.map(row=>JSON.stringify([row.country,row.platform||null]));
     if(new Set(keys).size!==keys.length){toast.error('同一国家和平台只能维护一条记录');return;}
     setSaved(draft);setDraft(null);toast.success('国家与平台状态已保存到当前产品表单');
@@ -712,7 +712,7 @@ function App(){
     const missing=validated&&key!=='platform'&&!row[key];
     return h('div',null,h(Select,{className:'status-select',value:row[key],allowClear:key==='platform',options:options(typeof values==='function'?values(row):values),placeholder:key==='platform'?'选填':'请选择'+title,'aria-label':title,status:missing?'error':undefined,onChange:value=>update(row.id,key,value)}),missing?h('div',{style:{color:'#ff4d4f',fontSize:12,marginTop:3}},'请选择'+title):null);
   }});
-  const columns=[column('国家','country',countries,'19%'),column('平台','platform',platformOptions,'25%'),column('产品状态','product',productOptions,'18%'),column('销售状态','sales',row=>salesFor(row.platform),'28%'),{title:'操作',key:'action',render:(_,row)=>h(Popconfirm,{title:'移除这条国家与平台状态？',okText:'移除',cancelText:'取消',onConfirm:()=>remove(row.id)},h(Button,{type:'link',style:{paddingInline:0},'aria-label':'移除'+(row.country||'未填写的国家')},'移除'))}];
+  const columns=[column('国家','country',countries,'19%'),column('平台','platform',platformOptions,'25%'),column('销售状态','sales',row=>salesFor(row.platform),'28%'),{title:'操作',key:'action',render:(_,row)=>h(Popconfirm,{title:'移除这条国家与平台状态？',okText:'移除',cancelText:'取消',onConfirm:()=>remove(row.id)},h(Button,{type:'link',style:{paddingInline:0},'aria-label':'移除'+(row.country||'未填写的国家')},'移除'))}];
   return h(ConfigProvider,{theme:{token:{colorPrimary:'#2688e8',colorText:'#303d50',colorBorder:'#d6dce6',borderRadius:4,controlHeight:31,fontFamily:'Microsoft YaHei, sans-serif'}}},context,
   h('div',{className:'shell'},
     h('header',null,h('div',{className:'avatar','aria-hidden':true}),h('div',null,h('span',{className:'badge'},'编辑产品'),h('strong',{className:'id'},'DEMO0002'),h('span',null,'1个SKU'),h('p',{className:'sub'},'新增SPU时可先填写SPU信息，也可切换到SKU页签继续新增SKU。'))),
@@ -724,7 +724,7 @@ function App(){
         saved.length>0
           ? h(React.Fragment,null,
               h('div',{className:'statusline'},h('strong',null,'国家与平台状态'),h('span',{className:'muted'},'已维护 '+saved.length+' 条'),h(Button,{type:'link',onClick:open,style:{paddingInline:2}},'维护国家与平台状态')),
-              h('div',{className:'country-preview','aria-label':'已维护的国家与平台状态'},h(Table,{rowKey:'id',size:'small',pagination:false,scroll:{x:540},dataSource:saved,columns:[{title:'国家',dataIndex:'country',width:'21%'},{title:'平台',dataIndex:'platform',width:'24%',render:value=>value||'国家通用'},{title:'产品状态',dataIndex:'product',width:'22%'},{title:'销售状态',dataIndex:'sales'}]})))
+              h('div',{className:'country-preview','aria-label':'已维护的国家与平台状态'},h(Table,{rowKey:'id',size:'small',pagination:false,scroll:{x:540},dataSource:saved,columns:[{title:'国家',dataIndex:'country',width:'21%'},{title:'平台',dataIndex:'platform',width:'24%',render:value=>value||'国家通用'},{title:'销售状态',dataIndex:'sales'}]})))
           : h('div',{className:'country-add'},h(Button,{type:'link',onClick:open},'＋ 添加国家与平台状态')),
         fields.slice(8).map(item=>field(item))),
       h('section',{className:'size'},h('h2',{id:'size'},'尺寸重量'),h('div',{className:'grid'},[['毛重(g)','52','',true],['净重(g)','52','',true],['包裹重(g)','52'],['装箱数量','200'],['装箱重量','','请输入装箱重量']].map(item=>field(item)))))),
